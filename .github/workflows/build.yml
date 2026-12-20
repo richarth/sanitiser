@@ -1,0 +1,105 @@
+name: Build
+
+on:
+    push:
+        branches: [ main, develop ]
+    pull_request:
+
+permissions:
+    contents: read
+
+# Cancel an in-progress run when a newer commit is pushed to the same branch/PR.
+concurrency:
+    group: build-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    build:
+
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+
+        steps:
+
+            -   name: Checkout repository
+                uses: actions/checkout@v7
+
+            -   name: Setup .NET
+                uses: actions/setup-dotnet@v6
+                with:
+                    # The .NET 10 SDK builds and tests all target frameworks (net8/net9/net10); the older SDKs
+                    # are only needed to *run* older apps, which this workflow doesn't (the tests are net10).
+                    dotnet-version: 10.0.x
+
+            -   name: Cache NuGet packages
+                uses: actions/cache@v6
+                with:
+                    path: ~/.nuget/packages
+                    key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'src/Directory.Packages.props', 'src/Directory.Build.props') }}
+                    restore-keys: |
+                        nuget-${{ runner.os }}-
+
+            -   name: Restore
+                run: dotnet restore src/Sanitiser.sln
+
+            # EnforceCodeStyleInBuild makes the Roslyn code-style rules from src/.editorconfig (the IDE* analyzers)
+            # run during the build; fail on any of them so style regressions are caught without Rider.
+            -   name: Build
+                run: |
+                    set -o pipefail
+                    dotnet build src/Sanitiser.sln --configuration Release --no-restore -p:EnforceCodeStyleInBuild=true | tee build.log
+                    if grep -E "warning IDE[0-9]+" build.log; then
+                        echo "::error::Code style warnings (IDE*) found; see the log above."
+                        exit 1
+                    fi
+
+            -   name: Test
+                run: dotnet test src/Sanitiser.sln --configuration Release --no-build --verbosity normal
+
+    # The full Rider/ReSharper inspections (a superset of the Roslyn rules above), run from the command line with
+    # the JetBrains tool pinned in .config/dotnet-tools.json. Runs in parallel with the build job.
+    inspect:
+
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+
+        steps:
+
+            -   name: Checkout repository
+                uses: actions/checkout@v7
+
+            -   name: Setup .NET
+                uses: actions/setup-dotnet@v6
+                with:
+                    dotnet-version: 10.0.x
+
+            -   name: Cache NuGet packages
+                uses: actions/cache@v6
+                with:
+                    path: ~/.nuget/packages
+                    key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'src/Directory.Packages.props', 'src/Directory.Build.props') }}
+                    restore-keys: |
+                        nuget-${{ runner.os }}-
+
+            -   name: Restore
+                run: |
+                    dotnet restore src/Sanitiser.sln
+                    dotnet tool restore
+
+            -   name: Build
+                run: dotnet build src/Sanitiser.sln --configuration Release --no-restore
+
+            -   name: Run inspections
+                run: dotnet jb inspectcode src/Sanitiser.sln --output=inspect.xml --format=Xml --severity=WARNING --no-build --properties:Configuration=Release
+
+            # Fails on any warning or error outside the test sites; see the script for what is skipped.
+            -   name: Check inspection results
+                run: python3 .github/scripts/check-inspections.py inspect.xml
+
+            -   name: Upload the inspection report on failure
+                if: failure()
+                uses: actions/upload-artifact@v7
+                with:
+                    name: inspection-report
+                    path: inspect.xml
+                    retention-days: 7
