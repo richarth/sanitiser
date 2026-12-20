@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace Umbraco.Community.Sanitiser.sanitisers;
+namespace Umbraco.Community.Sanitiser.Sanitisers;
 
 /// <summary>
 /// Passed to every <see cref="ISanitiser"/> for a sanitisation run. When <see cref="DryRun"/> is true a

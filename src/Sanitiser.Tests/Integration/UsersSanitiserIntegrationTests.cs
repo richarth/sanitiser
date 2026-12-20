@@ -6,7 +6,7 @@ using Umbraco.Cms.Core.Models.Membership;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Community.Sanitiser.Configuration;
 using Umbraco.Community.Sanitiser.Replacement;
-using Umbraco.Community.Sanitiser.sanitisers;
+using Umbraco.Community.Sanitiser.Sanitisers;
 using Umbraco.Community.Sanitiser.Tests.Support;
 using Xunit;
 

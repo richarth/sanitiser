@@ -101,8 +101,7 @@ Forms and enable the Forms sanitiser, so the e2e smoke test asserts it ran again
 solution (so every test site and TFM compiles) and runs the unit/integration tests on push and PR. It also fails
 on Roslyn code-style (`IDE*`) warnings, and a parallel `inspect` job runs the full Rider/ReSharper inspections
 (`dotnet jb inspectcode`) and fails on any warning or error outside the test sites via
-`.github/scripts/check-inspections.py` (which temporarily ignores `CheckNamespace` until the namespace rename
-lands). `e2e.yml`
+`.github/scripts/check-inspections.py`. `e2e.yml`
 runs the Playwright smoke tests as a matrix over every test site, manually or nightly (kept off the push/PR
 path deliberately); the target site is chosen via the `SITE_PROJECT` env var read by `e2e/playwright.config.ts`.
 

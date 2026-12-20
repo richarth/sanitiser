@@ -3,11 +3,11 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using NSubstitute;
-using Umbraco.Community.Sanitiser.collections;
+using Umbraco.Community.Sanitiser.Collections;
 using Umbraco.Community.Sanitiser.Configuration;
 using Umbraco.Community.Sanitiser.Persistence;
-using Umbraco.Community.Sanitiser.sanitisers;
-using Umbraco.Community.Sanitiser.services;
+using Umbraco.Community.Sanitiser.Sanitisers;
+using Umbraco.Community.Sanitiser.Services;
 using Umbraco.Community.Sanitiser.Tests.Support;
 using Xunit;
 

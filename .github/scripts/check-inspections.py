@@ -11,9 +11,8 @@ import xml.etree.ElementTree as ET
 
 FAIL_SEVERITIES = {"WARNING", "ERROR"}
 
-# Issue types to skip. CheckNamespace flags the lowercase 'sanitisers'/'services'/'collections' namespaces, which
-# are pending a rename; remove it from this set once that lands so the check starts guarding it too.
-IGNORED_TYPES = {"CheckNamespace"}
+# Issue types to skip. Currently none: add an id here only with a comment explaining why it is acceptable.
+IGNORED_TYPES: set[str] = set()
 
 # Path fragment identifying projects that are not shipped code.
 SKIPPED_PATH_FRAGMENT = "TestSite"

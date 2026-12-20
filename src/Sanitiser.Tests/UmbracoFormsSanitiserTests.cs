@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 using Umbraco.Community.Sanitiser.Forms.Configuration;
 using Umbraco.Community.Sanitiser.Forms.Sanitisers;
 using Umbraco.Community.Sanitiser.Persistence;
-using Umbraco.Community.Sanitiser.sanitisers;
+using Umbraco.Community.Sanitiser.Sanitisers;
 using Umbraco.Community.Sanitiser.Tests.Support;
 using Xunit;
 

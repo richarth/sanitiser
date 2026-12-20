@@ -133,6 +133,9 @@ AI-based).
   (`SanitiserOptions.MembersSanitiser`); code that injected `IOptions<SanitiserOptions>` to read them should
   now inject `IOptions<MembersSanitiserOptions>`. The `appsettings.json` shape (`Sanitiser:MembersSanitiser`)
   is unchanged.
+- **Namespaces are now PascalCase.** `Umbraco.Community.Sanitiser.sanitisers`, `.services` and `.collections`
+  are now `.Sanitisers`, `.Services` and `.Collections`, matching the rest of the package (and the Forms
+  package). Update the `using` in custom sanitisers, e.g. `using Umbraco.Community.Sanitiser.Sanitisers;`.
 - **Custom options pattern changed.** The previous "subclass `SanitiserOptions`" approach is replaced by
   binding your own options section in a composer, as the built-in strategies now do. See the README.
 - **Package layout.** The single `Umbraco.Community.Sanitiser` package now depends on the new

@@ -78,7 +78,7 @@ And extend the `DatabaseTableSanitiser` class like this with your poco class as 
 using Umbraco.Cms.Infrastructure.Scoping;
 using Umbraco.Community.Sanitiser.Models;
 
-namespace Umbraco.Community.Sanitiser.sanitisers;
+namespace Umbraco.Community.Sanitiser.Sanitisers;
 
 public class TestTableSanitiser(IScopeProvider scopeProvider) : DatabaseTableSanitiser<Test>(scopeProvider)
 {
@@ -94,7 +94,7 @@ public class TestTableSanitiser(IScopeProvider scopeProvider) : DatabaseTableSan
 To enable the deletion of files and folders in a directory, you can extend the `DirectorySanitiser` class and implement the `IsEnabled` and `GetDirectoryPath` methods. `GetDirectoryPath` should return the path you want clearing out. E.g.
 
 ```csharp
-using Umbraco.Community.Sanitiser.sanitisers;
+using Umbraco.Community.Sanitiser.Sanitisers;
 
 public class MyCustomDirectorySanitiser : DirectorySanitiser
 {

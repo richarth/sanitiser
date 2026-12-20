@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Umbraco.Community.Sanitiser.Persistence;
-using Umbraco.Community.Sanitiser.sanitisers;
+using Umbraco.Community.Sanitiser.Sanitisers;
 using Umbraco.Community.Sanitiser.Tests.Support;
 using Xunit;
 

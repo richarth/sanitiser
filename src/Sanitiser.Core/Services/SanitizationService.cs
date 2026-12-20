@@ -1,12 +1,12 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Umbraco.Community.Sanitiser.collections;
+using Umbraco.Community.Sanitiser.Collections;
 using Umbraco.Community.Sanitiser.Configuration;
 using Umbraco.Community.Sanitiser.Persistence;
-using Umbraco.Community.Sanitiser.sanitisers;
+using Umbraco.Community.Sanitiser.Sanitisers;
 
-namespace Umbraco.Community.Sanitiser.services;
+namespace Umbraco.Community.Sanitiser.Services;
 
 public class SanitizationService(
     IOptions<SanitiserOptions> options,

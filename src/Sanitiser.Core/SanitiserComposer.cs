@@ -6,8 +6,8 @@ using Umbraco.Cms.Core.Notifications;
 using Umbraco.Community.Sanitiser.Configuration;
 using Umbraco.Community.Sanitiser.Persistence;
 using Umbraco.Community.Sanitiser.Replacement;
-using Umbraco.Community.Sanitiser.sanitisers;
-using Umbraco.Community.Sanitiser.services;
+using Umbraco.Community.Sanitiser.Sanitisers;
+using Umbraco.Community.Sanitiser.Services;
 using Umbraco.Extensions;
 
 namespace Umbraco.Community.Sanitiser;

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Umbraco.Community.Sanitiser.Persistence;
 
-namespace Umbraco.Community.Sanitiser.sanitisers;
+namespace Umbraco.Community.Sanitiser.Sanitisers;
 
 public abstract class DatabaseTableSanitiser(SanitiserDbContext dbContext) : ISanitiser
 {
