@@ -7,7 +7,7 @@ namespace Umbraco.Community.Sanitiser.Tests.Support;
 /// </summary>
 internal sealed class ListLogger<T> : ILogger<T>
 {
-    public List<(LogLevel Level, string Message)> Entries { get; } = new();
+    public List<(LogLevel Level, string Message)> Entries { get; } = [];
 
     public IDisposable BeginScope<TState>(TState state) where TState : notnull => NullScope.Instance;
 

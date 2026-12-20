@@ -4,7 +4,7 @@ namespace Umbraco.Community.Sanitiser.Services;
 
 public interface ISanitisationService
 {
-    public Task Sanitise(SanitisersCollection sanitisers, CancellationToken cancellationToken = default);
+    Task Sanitise(SanitisersCollection sanitisers, CancellationToken cancellationToken = default);
 
-    public bool IsEnabled();
+    bool IsEnabled();
 }

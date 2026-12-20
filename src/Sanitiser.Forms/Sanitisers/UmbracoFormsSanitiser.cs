@@ -36,7 +36,7 @@ public class UmbracoFormsSanitiser(
         "UFRecordDataString",
         "UFRecordFieldValues",
         "UFRecordFields",
-        RecordsTable,
+        RecordsTable
     ];
 
     public bool IsEnabled() => _options.Enable;
@@ -94,7 +94,7 @@ public class UmbracoFormsSanitiser(
 
         // The query is one of two fixed literals, not user input, so the raw SQL is safe.
 #pragma warning disable EF1002
-        List<string> names = await dbContext.Database.SqlQueryRaw<string>(query).ToListAsync(cancellationToken);
+        var names = await dbContext.Database.SqlQueryRaw<string>(query).ToListAsync(cancellationToken);
 #pragma warning restore EF1002
         return new HashSet<string>(names, StringComparer.OrdinalIgnoreCase);
     }

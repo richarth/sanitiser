@@ -79,15 +79,15 @@ public class AiPersonalDataReplacer : IPersonalDataReplacer
 
         try
         {
-            ChatResponse response = await _chatService.GetChatResponseAsync(Configure, messages, timeoutCts.Token);
+            var response = await _chatService.GetChatResponseAsync(Configure, messages, timeoutCts.Token);
 
-            List<PersonalData> people = ParseArray(response.Text);
+            var people = ParseArray(response.Text);
             if (people.Count == 0 && ParseObject(response.Text) is { } single)
             {
                 people.Add(single);
             }
 
-            foreach (PersonalData person in people)
+            foreach (var person in people)
             {
                 _buffer.Enqueue(person);
             }
@@ -118,7 +118,7 @@ public class AiPersonalDataReplacer : IPersonalDataReplacer
 
     private PersonalData MakeUnique(PersonalData person, int index)
     {
-        PersonalData fallback = Fallback(index);
+        var fallback = Fallback(index);
         var name = person.Name is { Length: > 0 } n ? n : fallback.Name;
         var username = person.Username is { Length: > 0 } u ? $"{u}_{index}" : fallback.Username;
         return new PersonalData(name, UniqueEmail(person.Email, index, fallback.Email), username);
@@ -156,10 +156,10 @@ public class AiPersonalDataReplacer : IPersonalDataReplacer
 
         try
         {
-            using JsonDocument doc = JsonDocument.Parse(text.Substring(start, end - start + 1));
+            using var doc = JsonDocument.Parse(text.Substring(start, end - start + 1));
             if (doc.RootElement.ValueKind == JsonValueKind.Array)
             {
-                foreach (JsonElement element in doc.RootElement.EnumerateArray())
+                foreach (var element in doc.RootElement.EnumerateArray())
                 {
                     if (ReadPerson(element) is { } person)
                     {
@@ -192,7 +192,7 @@ public class AiPersonalDataReplacer : IPersonalDataReplacer
 
         try
         {
-            using JsonDocument doc = JsonDocument.Parse(text.Substring(start, end - start + 1));
+            using var doc = JsonDocument.Parse(text.Substring(start, end - start + 1));
             return ReadPerson(doc.RootElement);
         }
         catch (JsonException)

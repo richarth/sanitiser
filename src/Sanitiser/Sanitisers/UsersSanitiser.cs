@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Umbraco.Cms.Core.Models.Membership;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Community.Sanitiser.Configuration;
 using Umbraco.Community.Sanitiser.Replacement;
@@ -30,7 +29,7 @@ public class UsersSanitiser(
 
     private async Task SanitiseAllUsers(bool dryRun, CancellationToken cancellationToken)
     {
-        SanitisationMode mode = _sanitiserOptions.Mode;
+        var mode = _sanitiserOptions.Mode;
 
         logger.LogInformation("Sanitising users in {mode} mode...", mode);
 
@@ -54,7 +53,7 @@ public class UsersSanitiser(
 
         var processedCount = 0;
 
-        foreach (IUser user in allUsers)
+        foreach (var user in allUsers)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -75,7 +74,7 @@ public class UsersSanitiser(
             {
                 // replace personal data even when deleting, so values lingering in audit
                 // and log tables after deletion are scrubbed too
-                PersonalData replacement = await personalDataReplacer.Replace(
+                var replacement = await personalDataReplacer.Replace(
                     new PersonalData(user.Name, user.Email, user.Username), processedCount, cancellationToken);
 
                 user.Email = replacement.Email ?? string.Empty;

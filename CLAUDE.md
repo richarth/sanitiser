@@ -18,6 +18,10 @@ The solution is `src/Sanitiser.sln`; run commands from the repo root.
     `dotnet jb inspectcode src/Sanitiser.sln --output=<report>.xml --format=Xml --severity=WARNING --no-build --properties:Configuration=Release`
     (`jb` is pinned in `.config/dotnet-tools.json`; write the report outside the repo). Ignore items under
     `Sanitiser.TestSite.*` Razor views, which are analyser noise. `dotnet jb cleanupcode` can auto-fix some.
+    After editing `src/.editorconfig`, pass `--caches-home=<fresh dir>`: Rider caches settings per file, so unchanged
+    files otherwise report stale results. Rider only honours `resharper_*_highlighting` severity changes for some rules
+    (`none` works everywhere, but promoting hint-level style rules such as `InvertIf` to `warning` has no effect), so
+    the CI gate cannot guard those.
 
 Tests use xUnit + NSubstitute. Integration tests run against a real SQLite database.
 

@@ -218,7 +218,7 @@ public sealed class DatabaseTableSanitiserDryRunTests : IDisposable
 
     private long RowCount()
     {
-        using SqliteCommand command = _connection.CreateCommand();
+        using var command = _connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM sanitiser_test_table";
         return (long)command.ExecuteScalar()!;
     }

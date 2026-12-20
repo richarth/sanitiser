@@ -43,7 +43,7 @@ public class TemplatePersonalDataReplacerTests
             UserNameTemplate = "login{index}"
         }));
 
-        PersonalData result = await replacer.Replace(new PersonalData("Real Name", "real@corp.com", "real"), 7);
+        var result = await replacer.Replace(new PersonalData("Real Name", "real@corp.com", "real"), 7);
 
         Assert.Equal("name7", result.Name);
         Assert.Equal("user7@example.com", result.Email);

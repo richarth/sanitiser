@@ -25,7 +25,7 @@ public class FakerPersonalDataReplacerTests
 
         for (var index = 0; index < 500; index++)
         {
-            PersonalData result = await replacer.Replace(new PersonalData(null, null, null), index);
+            var result = await replacer.Replace(new PersonalData(null, null, null), index);
 
             Assert.True(emails.Add(result.Email!), $"duplicate email generated at index {index}: {result.Email}");
             Assert.True(usernames.Add(result.Username!), $"duplicate username generated at index {index}: {result.Username}");
