@@ -12,7 +12,7 @@ public class UmbracoFormsUploadsSanitiser(IOptions<FormsSanitiserOptions> option
 {
     private readonly FormsSanitiserOptions _options = options.Value;
 
-    public override bool IsEnabled() => _options.Enable && _options.Uploads;
+    public override bool IsEnabled() => _options is { Enable: true, Uploads: true };
 
     protected override string GetDirectoryPath() => _options.UploadsPath;
 }

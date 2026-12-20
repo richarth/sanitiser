@@ -17,7 +17,7 @@ internal sealed class CacheInstructionCleaner(
         // pending cache instructions up to now. On a single server that has no effect (local caches were
         // already refreshed in-process); on a load-balanced cluster other nodes will miss any pending refreshes
         // and rebuild their caches lazily. This is intended for non-production environments.
-        using ICoreScope scope = scopeProvider.CreateCoreScope();
+        using var scope = scopeProvider.CreateCoreScope();
         cacheInstructionRepository.DeleteInstructionsOlderThan(DateTime.UtcNow);
         scope.Complete();
 

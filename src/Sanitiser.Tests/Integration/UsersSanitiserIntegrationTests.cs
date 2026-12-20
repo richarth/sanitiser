@@ -22,8 +22,8 @@ public sealed class UsersSanitiserIntegrationTests
     [Fact]
     public async Task Anonymise_mode_replaces_every_pii_field_and_keeps_the_record()
     {
-        IUser user = FakeUser(10, "Alice Real", "alice@real.com", "alice");
-        IUserService userService = UserServiceReturning(SuperAdmin(), user);
+        var user = FakeUser(10, "Alice Real", "alice@real.com", "alice");
+        var userService = UserServiceReturning(SuperAdmin(), user);
 
         await CreateSanitiser(userService, SanitisationMode.Anonymise).Sanitise(Context());
 
@@ -37,8 +37,8 @@ public sealed class UsersSanitiserIntegrationTests
     [Fact]
     public async Task Delete_mode_scrubs_pii_before_deleting()
     {
-        IUser user = FakeUser(10, "Alice Real", "alice@real.com", "alice");
-        IUserService userService = UserServiceReturning(SuperAdmin(), user);
+        var user = FakeUser(10, "Alice Real", "alice@real.com", "alice");
+        var userService = UserServiceReturning(SuperAdmin(), user);
 
         await CreateSanitiser(userService, SanitisationMode.Delete).Sanitise(Context());
 
@@ -51,8 +51,8 @@ public sealed class UsersSanitiserIntegrationTests
     [Fact]
     public async Task Never_deletes_or_saves_the_super_admin()
     {
-        IUser superAdmin = SuperAdmin();
-        IUserService userService = UserServiceReturning(superAdmin);
+        var superAdmin = SuperAdmin();
+        var userService = UserServiceReturning(superAdmin);
 
         await CreateSanitiser(userService, SanitisationMode.Delete).Sanitise(Context());
 
@@ -64,9 +64,9 @@ public sealed class UsersSanitiserIntegrationTests
     [Fact]
     public async Task Skips_users_on_excluded_domains()
     {
-        IUser excluded = FakeUser(11, "Bob", "bob@keep.com", "bob");
-        IUser normal = FakeUser(12, "Alice", "alice@real.com", "alice");
-        IUserService userService = UserServiceReturning(SuperAdmin(), excluded, normal);
+        var excluded = FakeUser(11, "Bob", "bob@keep.com", "bob");
+        var normal = FakeUser(12, "Alice", "alice@real.com", "alice");
+        var userService = UserServiceReturning(SuperAdmin(), excluded, normal);
 
         await CreateSanitiser(userService, SanitisationMode.Delete, domainsToExclude: "keep.com").Sanitise(Context());
 
@@ -102,8 +102,8 @@ public sealed class UsersSanitiserIntegrationTests
     [Fact]
     public async Task Dry_run_makes_no_changes_but_reports_what_it_would_do()
     {
-        IUser user = FakeUser(10, "Alice Real", "alice@real.com", "alice");
-        IUserService userService = UserServiceReturning(SuperAdmin(), user);
+        var user = FakeUser(10, "Alice Real", "alice@real.com", "alice");
+        var userService = UserServiceReturning(SuperAdmin(), user);
         var logger = new ListLogger<UsersSanitiser>();
 
         await CreateSanitiser(userService, SanitisationMode.Delete, logger: logger).Sanitise(Context(dryRun: true));
@@ -114,7 +114,7 @@ public sealed class UsersSanitiserIntegrationTests
         Assert.Contains(logger.Entries, e => e.Message.Contains("[DRY RUN]") && e.Message.Contains("10"));
     }
 
-    private UsersSanitiser CreateSanitiser(IUserService userService, SanitisationMode mode, string domainsToExclude = "",
+    private static UsersSanitiser CreateSanitiser(IUserService userService, SanitisationMode mode, string domainsToExclude = "",
         ILogger<UsersSanitiser>? logger = null, int maxRecords = 0)
     {
         var options = Options.Create(new UsersSanitiserOptions

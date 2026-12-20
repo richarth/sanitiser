@@ -37,7 +37,7 @@ public class ReplacerRegistrationTests
 
         register(services);
 
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
         Assert.IsType<FakerPersonalDataReplacer>(provider.GetRequiredService<IPersonalDataReplacer>());
     }
 }

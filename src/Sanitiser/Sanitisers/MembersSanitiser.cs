@@ -33,7 +33,7 @@ public class MembersSanitiser(
 
     private async Task SanitiseAllMembers(bool dryRun, CancellationToken cancellationToken)
     {
-        SanitisationMode mode = _sanitiserOptions.Mode;
+        var mode = _sanitiserOptions.Mode;
 
         logger.LogInformation("Sanitising members in {mode} mode...", mode);
 
@@ -56,7 +56,7 @@ public class MembersSanitiser(
 
         var processedCount = 0;
 
-        foreach (IMember member in allMembers)
+        foreach (var member in allMembers)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -77,7 +77,7 @@ public class MembersSanitiser(
             {
                 // replace personal data even when deleting, so values lingering in audit
                 // and log tables after deletion are scrubbed too
-                PersonalData replacement = await personalDataReplacer.Replace(
+                var replacement = await personalDataReplacer.Replace(
                     new PersonalData(member.Name, member.Email, member.Username), processedCount, cancellationToken);
 
                 member.Email = replacement.Email ?? string.Empty;
@@ -129,7 +129,7 @@ public class MembersSanitiser(
         // data. Built-in membership fields (the umbracoMember* aliases) are account state, not personal data,
         // so they are left intact — bar notes, which are cleared explicitly above. The site's own preserve
         // list is honoured too.
-        foreach (IProperty property in member.Properties)
+        foreach (var property in member.Properties)
         {
             if (property.Alias.StartsWith(BuiltInMemberPropertyPrefix, StringComparison.OrdinalIgnoreCase)
                 || _sanitiserOptions.PropertiesToPreserve.Contains(property.Alias, StringComparer.OrdinalIgnoreCase))

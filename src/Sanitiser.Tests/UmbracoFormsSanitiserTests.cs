@@ -21,7 +21,7 @@ public sealed class UmbracoFormsSanitiserTests : IDisposable
         _connection = new SqliteConnection("DataSource=:memory:");
         _connection.Open();
         // Enforce foreign keys so a wrong deletion order would fail the test.
-        using (SqliteCommand pragma = _connection.CreateCommand())
+        using (var pragma = _connection.CreateCommand())
         {
             pragma.CommandText = "PRAGMA foreign_keys = ON";
             pragma.ExecuteNonQuery();
@@ -48,14 +48,14 @@ public sealed class UmbracoFormsSanitiserTests : IDisposable
 
     private void Exec(string sql)
     {
-        using SqliteCommand command = _connection.CreateCommand();
+        using var command = _connection.CreateCommand();
         command.CommandText = sql;
         command.ExecuteNonQuery();
     }
 
     private long RowCount(string table)
     {
-        using SqliteCommand command = _connection.CreateCommand();
+        using var command = _connection.CreateCommand();
         command.CommandText = $"SELECT COUNT(*) FROM {table}";
         return (long)command.ExecuteScalar()!;
     }

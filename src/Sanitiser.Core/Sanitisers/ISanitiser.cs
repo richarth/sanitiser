@@ -4,7 +4,7 @@ namespace Umbraco.Community.Sanitiser.Sanitisers;
 
 public interface ISanitiser : IDiscoverable
 {
-    public Task Sanitise(SanitisationContext context);
+    Task Sanitise(SanitisationContext context);
 
-    public bool IsEnabled();
+    bool IsEnabled();
 }

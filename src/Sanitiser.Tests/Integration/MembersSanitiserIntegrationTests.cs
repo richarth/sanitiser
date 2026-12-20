@@ -17,8 +17,8 @@ public sealed class MembersSanitiserIntegrationTests
     [Fact]
     public async Task Anonymise_mode_replaces_every_pii_field_and_keeps_the_record()
     {
-        IMember member = FakeMember(10, "Alice Real", "alice@real.com", "alice");
-        IMemberService memberService = MemberServiceReturning(member);
+        var member = FakeMember(10, "Alice Real", "alice@real.com", "alice");
+        var memberService = MemberServiceReturning(member);
 
         await CreateSanitiser(memberService, SanitisationMode.Anonymise).Sanitise(Context());
 
@@ -32,8 +32,8 @@ public sealed class MembersSanitiserIntegrationTests
     [Fact]
     public async Task Delete_mode_scrubs_pii_before_deleting()
     {
-        IMember member = FakeMember(10, "Alice Real", "alice@real.com", "alice");
-        IMemberService memberService = MemberServiceReturning(member);
+        var member = FakeMember(10, "Alice Real", "alice@real.com", "alice");
+        var memberService = MemberServiceReturning(member);
 
         await CreateSanitiser(memberService, SanitisationMode.Delete).Sanitise(Context());
 
@@ -45,9 +45,9 @@ public sealed class MembersSanitiserIntegrationTests
     [Fact]
     public async Task Skips_members_on_excluded_domains()
     {
-        IMember excluded = FakeMember(11, "Bob", "bob@keep.com", "bob");
-        IMember normal = FakeMember(12, "Alice", "alice@real.com", "alice");
-        IMemberService memberService = MemberServiceReturning(excluded, normal);
+        var excluded = FakeMember(11, "Bob", "bob@keep.com", "bob");
+        var normal = FakeMember(12, "Alice", "alice@real.com", "alice");
+        var memberService = MemberServiceReturning(excluded, normal);
 
         await CreateSanitiser(memberService, SanitisationMode.Delete, domainsToExclude: "keep.com").Sanitise(Context());
 
@@ -59,8 +59,8 @@ public sealed class MembersSanitiserIntegrationTests
     [Fact]
     public async Task Dry_run_makes_no_changes_but_reports_what_it_would_do()
     {
-        IMember member = FakeMember(10, "Alice Real", "alice@real.com", "alice");
-        IMemberService memberService = MemberServiceReturning(member);
+        var member = FakeMember(10, "Alice Real", "alice@real.com", "alice");
+        var memberService = MemberServiceReturning(member);
         var logger = new ListLogger<MembersSanitiser>();
 
         await CreateSanitiser(memberService, SanitisationMode.Delete, logger: logger).Sanitise(Context(dryRun: true));
@@ -74,13 +74,13 @@ public sealed class MembersSanitiserIntegrationTests
     [Fact]
     public async Task Anonymise_mode_clears_custom_member_properties_except_preserved()
     {
-        IMember member = FakeMember(10, "Alice Real", "alice@real.com", "alice");
-        IProperty address = FakeProperty("address");
-        IProperty tier = FakeProperty("membershipTier");
-        IProperty approved = FakeProperty("umbracoMemberApproved");
-        var properties = new PropertyCollection(new[] { address, tier, approved });
+        var member = FakeMember(10, "Alice Real", "alice@real.com", "alice");
+        var address = FakeProperty("address");
+        var tier = FakeProperty("membershipTier");
+        var approved = FakeProperty("umbracoMemberApproved");
+        var properties = new PropertyCollection([address, tier, approved]);
         member.Properties.Returns(properties);
-        IMemberService memberService = MemberServiceReturning(member);
+        var memberService = MemberServiceReturning(member);
 
         await CreateSanitiser(memberService, SanitisationMode.Anonymise, propertiesToPreserve: ["membershipTier"])
             .Sanitise(Context());
@@ -91,7 +91,7 @@ public sealed class MembersSanitiserIntegrationTests
         member.DidNotReceive().SetValue("umbracoMemberApproved", Arg.Any<object?>());
     }
 
-    private MembersSanitiser CreateSanitiser(IMemberService memberService, SanitisationMode mode, string domainsToExclude = "",
+    private static MembersSanitiser CreateSanitiser(IMemberService memberService, SanitisationMode mode, string domainsToExclude = "",
         ILogger<MembersSanitiser>? logger = null, string[]? propertiesToPreserve = null)
     {
         var options = Options.Create(new MembersSanitiserOptions

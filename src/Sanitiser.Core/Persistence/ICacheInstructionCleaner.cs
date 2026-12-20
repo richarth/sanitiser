@@ -7,5 +7,5 @@ namespace Umbraco.Community.Sanitiser.Persistence;
 /// </summary>
 public interface ICacheInstructionCleaner
 {
-    public Task Clear(CancellationToken cancellationToken = default);
+    Task Clear(CancellationToken cancellationToken = default);
 }

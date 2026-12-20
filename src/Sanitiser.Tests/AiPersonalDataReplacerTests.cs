@@ -18,7 +18,7 @@ public class AiPersonalDataReplacerTests
     {
         var replacer = ReplacerFor("{\"name\":\"Jane Doe\",\"email\":\"jane@example.com\",\"username\":\"jane\"}");
 
-        PersonalData result = await replacer.Replace(new PersonalData("x", "x", "x"), 3);
+        var result = await replacer.Replace(new PersonalData("x", "x", "x"), 3);
 
         Assert.Equal("Jane Doe", result.Name);
         // the record index is woven into the email and username to guarantee uniqueness
@@ -31,7 +31,7 @@ public class AiPersonalDataReplacerTests
     {
         var replacer = ReplacerFor("Sure!\n```json\n{\"name\":\"Jane\",\"email\":\"j@example.com\",\"username\":\"j\"}\n```");
 
-        PersonalData result = await replacer.Replace(new PersonalData(null, null, null), 1);
+        var result = await replacer.Replace(new PersonalData(null, null, null), 1);
 
         Assert.Equal("Jane", result.Name);
         Assert.Equal("j1@example.com", result.Email);
@@ -70,7 +70,7 @@ public class AiPersonalDataReplacerTests
     {
         var replacer = ReplacerFor("I'm sorry, I can't help with that.");
 
-        PersonalData result = await replacer.Replace(new PersonalData(null, null, null), 5);
+        var result = await replacer.Replace(new PersonalData(null, null, null), 5);
 
         Assert.Equal("user5", result.Name);
         Assert.Equal("user5@example.com", result.Email);
@@ -84,7 +84,7 @@ public class AiPersonalDataReplacerTests
         chat.GetChatResponseAsync(Arg.Any<Action<AIChatBuilder>>(), Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromException<ChatResponse>(new InvalidOperationException("boom")));
 
-        PersonalData result = await CreateReplacer(chat).Replace(new PersonalData(null, null, null), 9);
+        var result = await CreateReplacer(chat).Replace(new PersonalData(null, null, null), 9);
 
         Assert.Equal("user9@example.com", result.Email);
     }
@@ -97,7 +97,7 @@ public class AiPersonalDataReplacerTests
             .Returns(Task.FromException<ChatResponse>(new OperationCanceledException()));
 
         // No external cancellation, so a cancelled call is treated as the timeout: fall back.
-        PersonalData result = await CreateReplacer(chat).Replace(new PersonalData(null, null, null), 7);
+        var result = await CreateReplacer(chat).Replace(new PersonalData(null, null, null), 7);
 
         Assert.Equal("user7@example.com", result.Email);
     }
@@ -126,7 +126,7 @@ public class AiPersonalDataReplacerTests
         };
         var replacer = CreateReplacer(ChatReturning("not json"), templates);
 
-        PersonalData result = await replacer.Replace(new PersonalData(null, null, null), 4);
+        var result = await replacer.Replace(new PersonalData(null, null, null), 4);
 
         Assert.Equal(new PersonalData("Person 4", "person4@test.invalid", "p4"), result);
     }
@@ -143,7 +143,7 @@ public class AiPersonalDataReplacerTests
         // The model returned a record with no usable name, email or username.
         var replacer = CreateReplacer(ChatReturning("[{\"name\":\"\",\"email\":\"nope\",\"username\":\"\"}]"), templates);
 
-        PersonalData result = await replacer.Replace(new PersonalData(null, null, null), 2);
+        var result = await replacer.Replace(new PersonalData(null, null, null), 2);
 
         Assert.Equal(new PersonalData("Person 2", "person2@test.invalid", "p2"), result);
     }

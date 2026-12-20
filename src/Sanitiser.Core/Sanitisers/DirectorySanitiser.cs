@@ -73,25 +73,29 @@ public abstract class DirectorySanitiser : ISanitiser
 
     private static void RemoveDirectoriesInDirectory(string? directory, CancellationToken cancellationToken)
     {
-        if (Directory.Exists(directory))
+        if (!Directory.Exists(directory))
         {
-            foreach (var subDirectory in Directory.GetDirectories(directory))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                Directory.Delete(subDirectory, true);
-            }
+            return;
+        }
+
+        foreach (var subDirectory in Directory.GetDirectories(directory))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Directory.Delete(subDirectory, true);
         }
     }
 
     private static void RemoveFilesInDirectory(string? directory, CancellationToken cancellationToken)
     {
-        if (Directory.Exists(directory))
+        if (!Directory.Exists(directory))
         {
-            foreach (var file in Directory.GetFiles(directory))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                File.Delete(file);
-            }
+            return;
+        }
+
+        foreach (var file in Directory.GetFiles(directory))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Delete(file);
         }
     }
 
