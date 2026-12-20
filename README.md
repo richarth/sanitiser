@@ -441,7 +441,8 @@ takes over replacement for all sanitisers automatically — no configuration req
   ```
 
   Each record's email and username are made unique regardless of what the model returns. If a call fails, can't
-  be parsed, or exceeds `TimeoutSeconds`, affected records fall back to templated values so a run is never
+  be parsed, or exceeds `TimeoutSeconds`, affected records fall back to the `Sanitiser:Replacement` templates (the same ones the default replacer uses, so
+  you control the fallback values) so a run is never
   blocked — a slow or hung model can't stall application startup. AI replacement still calls a model (once per
   batch), so it is slower and may incur cost.
 
