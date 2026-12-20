@@ -85,8 +85,7 @@ public sealed class UsersSanitiserIntegrationTests
             FakeUser(3, "C", "c@real.com", "c")
         ];
         var service = Substitute.For<IUserService>();
-        long total;
-        service.GetAll(0L, 0, out total).ReturnsForAnyArgs(callInfo =>
+        service.GetAll(0L, 0, out _).ReturnsForAnyArgs(callInfo =>
         {
             var pageSize = (int)callInfo[1];
             callInfo[2] = (long)users.Length;
@@ -134,8 +133,7 @@ public sealed class UsersSanitiserIntegrationTests
     private static IUserService UserServiceReturning(params IUser[] users)
     {
         var service = Substitute.For<IUserService>();
-        long total;
-        service.GetAll(0L, 0, out total)
+        service.GetAll(0L, 0, out _)
             .ReturnsForAnyArgs(callInfo =>
             {
                 callInfo[2] = (long)users.Length;
