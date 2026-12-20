@@ -47,9 +47,9 @@ public class MembersSanitiser(
         if (_sanitiserOptions.MaxRecords > 0 && totalRecords > _sanitiserOptions.MaxRecords)
         {
             logger.LogWarning(
-                "There are {totalRecords} members but MaxRecords is {maxRecords}; only the first {maxRecords} " +
+                "There are {totalRecords} members but MaxRecords is {maxRecords}; only that many " +
                 "will be processed this run. Increase MaxRecords, or (in Delete mode) run again to continue.",
-                totalRecords, _sanitiserOptions.MaxRecords, _sanitiserOptions.MaxRecords);
+                totalRecords, _sanitiserOptions.MaxRecords);
         }
 
         logger.LogInformation("Found {totalMembers} members to process", allMembers.Count);

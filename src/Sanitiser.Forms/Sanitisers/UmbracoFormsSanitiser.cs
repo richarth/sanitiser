@@ -25,7 +25,7 @@ public class UmbracoFormsSanitiser(
     // UFRecords last, so foreign keys are never violated. Only tables that actually exist are cleared, keeping
     // this resilient to schema differences between Forms versions. (UFRecordFieldValues is not a base table on
     // any of Forms 13/16/17/18; it is listed defensively in case a build introduces one, and skipped otherwise.)
-    private static readonly string[] RecordTablesLeafFirst =
+    private static readonly string[] _recordTablesLeafFirst =
     [
         "UFRecordAudit",
         "UFRecordWorkflowAudit",
@@ -57,7 +57,7 @@ public class UmbracoFormsSanitiser(
 
         var submissionsDeleted = 0;
 
-        foreach (var table in RecordTablesLeafFirst)
+        foreach (var table in _recordTablesLeafFirst)
         {
             if (!existingTables.Contains(table))
             {

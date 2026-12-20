@@ -2,7 +2,7 @@ namespace Umbraco.Community.Sanitiser.Replacement;
 
 /// <summary>
 /// Produces replacement values for a person's data. The original values are provided so
-/// implementations can derive realistic replacements; <paramref name="index"/> is a unique
+/// implementations can derive realistic replacements; <c>index</c> is a unique
 /// sequence number within the current sanitisation run for implementations that need to
 /// generate distinct values.
 /// </summary>

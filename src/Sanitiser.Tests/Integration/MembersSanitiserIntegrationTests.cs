@@ -110,8 +110,7 @@ public sealed class MembersSanitiserIntegrationTests
     private static IMemberService MemberServiceReturning(params IMember[] members)
     {
         var service = Substitute.For<IMemberService>();
-        long total;
-        service.GetAll(0L, 0, out total)
+        service.GetAll(0L, 0, out _)
             .ReturnsForAnyArgs(callInfo =>
             {
                 callInfo[2] = (long)members.Length;

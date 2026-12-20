@@ -12,6 +12,12 @@ The solution is `src/Sanitiser.sln`; run commands from the repo root.
 - Pack the NuGet packages: `dotnet pack src/Sanitiser/Sanitiser.csproj -c Release`
 - Run a test site: `dotnet run --project src/Sanitiser.TestSite.V17 -c Release` (or `.V13`). Set `ASPNETCORE_ENVIRONMENT=Development`, otherwise the production guard skips sanitisation.
 - End-to-end smoke tests: `cd e2e && npm ci && npx playwright install chromium && npm test`
+- Code style / inspections (the same checks Rider reports, driven by `src/.editorconfig`):
+  - Quick, Roslyn only: `dotnet build src/Sanitiser.sln -c Release -p:EnforceCodeStyleInBuild=true --no-incremental` and look for `IDE*` warnings.
+  - Full Rider/ReSharper inspections: `dotnet tool restore`, build in Release, then
+    `dotnet jb inspectcode src/Sanitiser.sln --output=<report>.xml --format=Xml --severity=WARNING --no-build --properties:Configuration=Release`
+    (`jb` is pinned in `.config/dotnet-tools.json`; write the report outside the repo). Ignore items under
+    `Sanitiser.TestSite.*` Razor views, which are analyser noise. `dotnet jb cleanupcode` can auto-fix some.
 
 Tests use xUnit + NSubstitute. Integration tests run against a real SQLite database.
 

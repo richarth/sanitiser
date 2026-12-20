@@ -45,9 +45,9 @@ public class UsersSanitiser(
         if (_sanitiserOptions.MaxRecords > 0 && totalRecords > _sanitiserOptions.MaxRecords)
         {
             logger.LogWarning(
-                "There are {totalRecords} users but MaxRecords is {maxRecords}; only the first {maxRecords} " +
+                "There are {totalRecords} users but MaxRecords is {maxRecords}; only that many " +
                 "will be processed this run. Increase MaxRecords, or (in Delete mode) run again to continue.",
-                totalRecords, _sanitiserOptions.MaxRecords, _sanitiserOptions.MaxRecords);
+                totalRecords, _sanitiserOptions.MaxRecords);
         }
 
         logger.LogInformation("Found {totalUsers} users to process", allUsers.Count);
