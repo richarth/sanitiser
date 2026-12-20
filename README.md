@@ -197,7 +197,7 @@ automatically emptied on startup:
 
 ```csharp
 using Umbraco.Community.Sanitiser.Persistence;
-using Umbraco.Community.Sanitiser.sanitisers;
+using Umbraco.Community.Sanitiser.Sanitisers;
 
 public class TestTableSanitiser(SanitiserDbContext dbContext) : DatabaseTableSanitiser(dbContext)
 {
@@ -212,7 +212,7 @@ public class TestTableSanitiser(SanitiserDbContext dbContext) : DatabaseTableSan
 To enable the deletion of files and folders in a directory, you can extend the `DirectorySanitiser` class and implement the `IsEnabled` and `GetDirectoryPath` methods. `GetDirectoryPath` should return the path you want clearing out. E.g.
 
 ```csharp
-using Umbraco.Community.Sanitiser.sanitisers;
+using Umbraco.Community.Sanitiser.Sanitisers;
 
 public class MyCustomDirectorySanitiser : DirectorySanitiser
 {
@@ -346,7 +346,7 @@ Add your logic to the `Sanitise(SanitisationContext context)` method, and honour
 `true`, log what you would change but make no changes:
 
 ```csharp
-using Umbraco.Community.Sanitiser.sanitisers;
+using Umbraco.Community.Sanitiser.Sanitisers;
 
 public class MySanitiser : ISanitiser
 {

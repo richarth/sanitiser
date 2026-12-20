@@ -1,7 +1,7 @@
 using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Notifications;
-using Umbraco.Community.Sanitiser.collections;
-using Umbraco.Community.Sanitiser.services;
+using Umbraco.Community.Sanitiser.Collections;
+using Umbraco.Community.Sanitiser.Services;
 
 namespace Umbraco.Community.Sanitiser;
 

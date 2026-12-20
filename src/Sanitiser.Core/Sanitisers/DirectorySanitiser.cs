@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace Umbraco.Community.Sanitiser.sanitisers;
+namespace Umbraco.Community.Sanitiser.Sanitisers;
 
 public abstract class DirectorySanitiser : ISanitiser
 {

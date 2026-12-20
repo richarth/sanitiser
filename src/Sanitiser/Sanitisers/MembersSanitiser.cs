@@ -6,7 +6,7 @@ using Umbraco.Community.Sanitiser.Configuration;
 using Umbraco.Community.Sanitiser.Replacement;
 using Umbraco.Community.Sanitiser.Utility;
 
-namespace Umbraco.Community.Sanitiser.sanitisers;
+namespace Umbraco.Community.Sanitiser.Sanitisers;
 
 public class MembersSanitiser(
     IOptions<MembersSanitiserOptions> sanitiserOptions,

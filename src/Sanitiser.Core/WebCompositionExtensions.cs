@@ -1,5 +1,5 @@
 using Umbraco.Cms.Core.DependencyInjection;
-using Umbraco.Community.Sanitiser.collections;
+using Umbraco.Community.Sanitiser.Collections;
 using Umbraco.Community.Sanitiser.Replacement;
 using Umbraco.Extensions;
 

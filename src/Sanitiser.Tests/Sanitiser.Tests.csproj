@@ -5,6 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- The tests live in Umbraco.Community.Sanitiser.Tests, so the inspections' namespace-vs-folder check passes. -->
+    <RootNamespace>Umbraco.Community.Sanitiser.Tests</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,6 +1,6 @@
-using Umbraco.Community.Sanitiser.collections;
+using Umbraco.Community.Sanitiser.Collections;
 
-namespace Umbraco.Community.Sanitiser.services;
+namespace Umbraco.Community.Sanitiser.Services;
 
 public interface ISanitisationService
 {

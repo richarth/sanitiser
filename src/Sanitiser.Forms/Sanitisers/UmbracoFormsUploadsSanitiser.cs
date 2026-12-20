@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Umbraco.Community.Sanitiser.Forms.Configuration;
-using Umbraco.Community.Sanitiser.sanitisers;
+using Umbraco.Community.Sanitiser.Sanitisers;
 
 namespace Umbraco.Community.Sanitiser.Forms.Sanitisers;
 
