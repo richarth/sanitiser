@@ -16,22 +16,35 @@ public class TemplatePersonalDataReplacer : IPersonalDataReplacer
         ILogger<TemplatePersonalDataReplacer>? logger = null)
     {
         _options = options.Value;
-
-        // Email and username are unique per record in Umbraco, so their templates must vary per record.
-        // Without {index} every record would get an identical value and all but the first would fail to save.
-        logger ??= NullLogger<TemplatePersonalDataReplacer>.Instance;
-        WarnIfNotUnique(logger, nameof(TemplateReplacementOptions.EmailTemplate), _options.EmailTemplate);
-        WarnIfNotUnique(logger, nameof(TemplateReplacementOptions.UserNameTemplate), _options.UserNameTemplate);
+        WarnIfNotUnique(_options, logger ?? NullLogger<TemplatePersonalDataReplacer>.Instance);
     }
 
     public Task<PersonalData> Replace(PersonalData original, int index, CancellationToken cancellationToken = default)
+        => Task.FromResult(Apply(_options, index));
+
+    /// <summary>
+    /// Builds the replacement for a record by filling <c>{index}</c> into each configured template. Shared with
+    /// replacer packages (for example Sanitiser.AI) so their fallback values honour the same configuration.
+    /// </summary>
+    public static PersonalData Apply(TemplateReplacementOptions options, int index)
     {
         var indexValue = index.ToString();
 
-        return Task.FromResult(new PersonalData(
-            _options.NameTemplate.Replace(IndexToken, indexValue),
-            _options.EmailTemplate.Replace(IndexToken, indexValue),
-            _options.UserNameTemplate.Replace(IndexToken, indexValue)));
+        return new PersonalData(
+            options.NameTemplate.Replace(IndexToken, indexValue),
+            options.EmailTemplate.Replace(IndexToken, indexValue),
+            options.UserNameTemplate.Replace(IndexToken, indexValue));
+    }
+
+    /// <summary>
+    /// Logs a warning for each email/username template that lacks <c>{index}</c>. Those values are unique per
+    /// record in Umbraco, so without the token every record would get an identical value and all but the first
+    /// would fail to save.
+    /// </summary>
+    public static void WarnIfNotUnique(TemplateReplacementOptions options, ILogger logger)
+    {
+        WarnIfNotUnique(logger, nameof(TemplateReplacementOptions.EmailTemplate), options.EmailTemplate);
+        WarnIfNotUnique(logger, nameof(TemplateReplacementOptions.UserNameTemplate), options.UserNameTemplate);
     }
 
     private static void WarnIfNotUnique(ILogger logger, string templateName, string template)

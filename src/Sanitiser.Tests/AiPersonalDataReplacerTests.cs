@@ -6,6 +6,7 @@ using Umbraco.AI.Core.Chat;
 using Umbraco.AI.Core.InlineChat;
 using Umbraco.Community.Sanitiser.Configuration;
 using Umbraco.Community.Sanitiser.Replacement;
+using Umbraco.Community.Sanitiser.Tests.Support;
 using Xunit;
 
 namespace Umbraco.Community.Sanitiser.Tests;
@@ -45,7 +46,8 @@ public class AiPersonalDataReplacerTests
             "{\"name\":\"C C\",\"email\":\"c@example.com\",\"username\":\"c\"}]";
         var chat = ChatReturning(array);
         var replacer = new AiPersonalDataReplacer(chat,
-            Options.Create(new AiReplacementOptions { BatchSize = 3 }), NullLogger<AiPersonalDataReplacer>.Instance);
+            Options.Create(new AiReplacementOptions { BatchSize = 3 }),
+            Options.Create(new TemplateReplacementOptions()), NullLogger<AiPersonalDataReplacer>.Instance);
 
         var emails = new HashSet<string>();
         for (var index = 0; index < 3; index++)
@@ -113,6 +115,50 @@ public class AiPersonalDataReplacerTests
             () => CreateReplacer(chat).Replace(new PersonalData(null, null, null), 9, cts.Token));
     }
 
+    [Fact]
+    public async Task Replace_fallback_uses_the_configured_templates()
+    {
+        var templates = new TemplateReplacementOptions
+        {
+            NameTemplate = "Person {index}",
+            EmailTemplate = "person{index}@test.invalid",
+            UserNameTemplate = "p{index}"
+        };
+        var replacer = CreateReplacer(ChatReturning("not json"), templates);
+
+        PersonalData result = await replacer.Replace(new PersonalData(null, null, null), 4);
+
+        Assert.Equal(new PersonalData("Person 4", "person4@test.invalid", "p4"), result);
+    }
+
+    [Fact]
+    public async Task Replace_fills_missing_fields_from_the_configured_templates()
+    {
+        var templates = new TemplateReplacementOptions
+        {
+            NameTemplate = "Person {index}",
+            EmailTemplate = "person{index}@test.invalid",
+            UserNameTemplate = "p{index}"
+        };
+        // The model returned a record with no usable name, email or username.
+        var replacer = CreateReplacer(ChatReturning("[{\"name\":\"\",\"email\":\"nope\",\"username\":\"\"}]"), templates);
+
+        PersonalData result = await replacer.Replace(new PersonalData(null, null, null), 2);
+
+        Assert.Equal(new PersonalData("Person 2", "person2@test.invalid", "p2"), result);
+    }
+
+    [Fact]
+    public void Constructor_warns_when_a_template_is_not_unique_per_record()
+    {
+        var logger = new ListLogger<AiPersonalDataReplacer>();
+
+        _ = new AiPersonalDataReplacer(Substitute.For<IAIChatService>(), Options.Create(new AiReplacementOptions()),
+            Options.Create(new TemplateReplacementOptions { EmailTemplate = "same@example.com" }), logger);
+
+        Assert.True(logger.HasWarningContaining("EmailTemplate"));
+    }
+
     private static AiPersonalDataReplacer ReplacerFor(string responseText) => CreateReplacer(ChatReturning(responseText));
 
     private static IAIChatService ChatReturning(string responseText)
@@ -124,6 +170,7 @@ public class AiPersonalDataReplacerTests
         return chat;
     }
 
-    private static AiPersonalDataReplacer CreateReplacer(IAIChatService chat)
-        => new(chat, Options.Create(new AiReplacementOptions()), NullLogger<AiPersonalDataReplacer>.Instance);
+    private static AiPersonalDataReplacer CreateReplacer(IAIChatService chat, TemplateReplacementOptions? templates = null)
+        => new(chat, Options.Create(new AiReplacementOptions()), Options.Create(templates ?? new TemplateReplacementOptions()),
+            NullLogger<AiPersonalDataReplacer>.Instance);
 }

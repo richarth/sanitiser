@@ -133,6 +133,11 @@ AI-based).
   (`SanitiserOptions.MembersSanitiser`); code that injected `IOptions<SanitiserOptions>` to read them should
   now inject `IOptions<MembersSanitiserOptions>`. The `appsettings.json` shape (`Sanitiser:MembersSanitiser`)
   is unchanged.
+- **`AiPersonalDataReplacer` constructor changed.** It now also takes `IOptions<TemplateReplacementOptions>`, and
+  its fallback (used when the AI call fails, times out or returns unusable data) now follows your
+  `Sanitiser:Replacement` templates instead of hardcoded `user{index}` / `user{index}@example.com` values. This
+  only matters if you construct the type yourself; it is resolved from DI as normal. New public helpers
+  `TemplatePersonalDataReplacer.Apply` and `.WarnIfNotUnique` share that logic with replacer packages.
 - **Namespaces are now PascalCase.** `Umbraco.Community.Sanitiser.sanitisers`, `.services` and `.collections`
   are now `.Sanitisers`, `.Services` and `.Collections`, matching the rest of the package (and the Forms
   package). Update the `using` in custom sanitisers, e.g. `using Umbraco.Community.Sanitiser.Sanitisers;`.

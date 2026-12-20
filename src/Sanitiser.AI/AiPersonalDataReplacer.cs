@@ -9,12 +9,36 @@ using Umbraco.Community.Sanitiser.Replacement;
 
 namespace Umbraco.Community.Sanitiser;
 
-public class AiPersonalDataReplacer(
-    IAIChatService chatService,
-    IOptions<AiReplacementOptions> options,
-    ILogger<AiPersonalDataReplacer> logger) : IPersonalDataReplacer
+public class AiPersonalDataReplacer : IPersonalDataReplacer
 {
-    private readonly AiReplacementOptions _options = options.Value;
+    private readonly IAIChatService _chatService;
+    private readonly ILogger<AiPersonalDataReplacer> _logger;
+    private readonly AiReplacementOptions _options;
+    private readonly TemplateReplacementOptions _templates;
+
+    /// <summary>
+    /// Creates the replacer. The <c>Sanitiser:Replacement</c> templates (<paramref name="templateOptions"/>) are
+    /// the fallback when the AI call fails, so a failed batch is still replaced with the values the site
+    /// configured.
+    /// </summary>
+    /// <param name="chatService">The Umbraco AI chat service used to generate people.</param>
+    /// <param name="options">The AI replacement options.</param>
+    /// <param name="templateOptions">The template options used for fallback values.</param>
+    /// <param name="logger">The logger.</param>
+    public AiPersonalDataReplacer(
+        IAIChatService chatService,
+        IOptions<AiReplacementOptions> options,
+        IOptions<TemplateReplacementOptions> templateOptions,
+        ILogger<AiPersonalDataReplacer> logger)
+    {
+        _chatService = chatService;
+        _logger = logger;
+        _options = options.Value;
+        _templates = templateOptions.Value;
+
+        // The default template replacer is not registered when this one is, so surface its warning here.
+        TemplatePersonalDataReplacer.WarnIfNotUnique(_templates, logger);
+    }
 
     // Generated people are buffered so a single AI call can cover many records, reducing cost and latency.
     // The replacer is a singleton and only ever called sequentially during startup sanitisation, so a plain
@@ -55,7 +79,7 @@ public class AiPersonalDataReplacer(
 
         try
         {
-            ChatResponse response = await chatService.GetChatResponseAsync(Configure, messages, timeoutCts.Token);
+            ChatResponse response = await _chatService.GetChatResponseAsync(Configure, messages, timeoutCts.Token);
 
             List<PersonalData> people = ParseArray(response.Text);
             if (people.Count == 0 && ParseObject(response.Text) is { } single)
@@ -70,7 +94,7 @@ public class AiPersonalDataReplacer(
 
             if (_buffer.Count == 0)
             {
-                logger.LogWarning("AI replacement response could not be parsed; falling back to templated values.");
+                _logger.LogWarning("AI replacement response could not be parsed; falling back to templated values.");
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -80,7 +104,7 @@ public class AiPersonalDataReplacer(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "AI replacement request failed or timed out; falling back to templated values.");
+            _logger.LogError(ex, "AI replacement request failed or timed out; falling back to templated values.");
         }
     }
 
@@ -92,26 +116,27 @@ public class AiPersonalDataReplacer(
         }
     }
 
-    private static PersonalData MakeUnique(PersonalData person, int index)
+    private PersonalData MakeUnique(PersonalData person, int index)
     {
-        var name = person.Name is { Length: > 0 } n ? n : $"user{index}";
-        var username = person.Username is { Length: > 0 } u ? $"{u}_{index}" : $"user{index}";
-        return new PersonalData(name, UniqueEmail(person.Email, index), username);
+        PersonalData fallback = Fallback(index);
+        var name = person.Name is { Length: > 0 } n ? n : fallback.Name;
+        var username = person.Username is { Length: > 0 } u ? $"{u}_{index}" : fallback.Username;
+        return new PersonalData(name, UniqueEmail(person.Email, index, fallback.Email), username);
     }
 
-    private static string UniqueEmail(string? email, int index)
+    private static string? UniqueEmail(string? email, int index, string? fallbackEmail)
     {
         var atIndex = email?.IndexOf('@') ?? -1;
         if (email is null || atIndex <= 0)
         {
-            return $"user{index}@example.com";
+            return fallbackEmail;
         }
 
         // Insert the index into the local part, e.g. jane@example.com -> jane5@example.com.
         return $"{email[..atIndex]}{index}@{email[(atIndex + 1)..]}";
     }
 
-    private static PersonalData Fallback(int index) => new($"user{index}", $"user{index}@example.com", $"user{index}");
+    private PersonalData Fallback(int index) => TemplatePersonalDataReplacer.Apply(_templates, index);
 
     private static List<PersonalData> ParseArray(string? text)
     {
